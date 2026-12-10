@@ -24,6 +24,7 @@ const jobs = [
 if (!process.env.MENU_BOT_TOKEN) {
   throw new Error('Missing MENU_BOT_TOKEN');
 }
+
 if (!process.env.SLIP_BOT_TOKEN) {
   throw new Error('Missing SLIP_BOT_TOKEN');
 }
@@ -38,11 +39,15 @@ function start(job) {
     env: {
       ...process.env,
       DISCORD_TOKEN: job.token,
+      PYTHON_DOTENV_DISABLED: '1',
     },
   });
 
   children.add(child);
-  console.log(`[${job.name}] started (pid ${child.pid ?? 'unknown'})`);
+
+  console.log(
+    `[${job.name}] started (pid ${child.pid ?? 'unknown'})`
+  );
 
   child.on('error', error => {
     console.error(`[${job.name}] failed to start:`, error);
@@ -50,6 +55,7 @@ function start(job) {
 
   child.on('exit', (code, signal) => {
     children.delete(child);
+
     if (stopping) return;
 
     console.error(
@@ -62,15 +68,20 @@ function start(job) {
   });
 }
 
-for (const job of jobs) start(job);
+for (const job of jobs) {
+  start(job);
+}
 
 function shutdown(signal) {
   if (stopping) return;
+
   stopping = true;
 
   console.log(`Received ${signal}; stopping both bots...`);
 
-  for (const child of children) child.kill(signal);
+  for (const child of children) {
+    child.kill(signal);
+  }
 
   setTimeout(() => process.exit(0), 5000).unref();
 }
