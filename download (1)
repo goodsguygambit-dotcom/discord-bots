@@ -1,8 +1,0 @@
-.env
-.env.*
-!.env.example
-node_modules/
-__pycache__/
-*.py[cod]
-!bot-menu/bot.cpython-311.pyc
-data/
